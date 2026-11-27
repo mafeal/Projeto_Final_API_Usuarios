@@ -10,10 +10,12 @@ namespace Projeto_Final_API_Usuarios.Services;
 public class UsuarioService
 {
     private readonly UsuarioRepository _repository;
+    private readonly ILogger<UsuarioService> _logger;
 
-    public UsuarioService(UsuarioRepository repository)
+    public UsuarioService(UsuarioRepository repository, ILogger<UsuarioService> logger)
     {
         _repository = repository;
+        _logger = logger;
         _repository.CarregarDadosMockadosNoDicionario();
     }
 
@@ -21,22 +23,29 @@ public class UsuarioService
 
     public Tuple<int, SaidaUsuarioDto> GetUsuarios()
     {
+        _logger.LogInformation("[INICIO][GET_USUARIOS] - Iniciando a listagem de usuários.");
         IEnumerable<Usuario> usuarios = _repository.UsuariosData.Values.ToList();
 
         if (!usuarios.Any())
+        {
+            _logger.LogInformation("[FIM][GET_USUARIOS] - Nenhum usuário encontrado.");
             return new Tuple<int, SaidaUsuarioDto>((int)HttpStatusCode.NoContent, new());
-
+        }
         var response = MontarOkResponse(usuarios);
-
+        _logger.LogInformation("[FIM][GET_USUARIOS] - Listagem de usuários concluída com sucesso.");
         return new Tuple<int, SaidaUsuarioDto>((int)HttpStatusCode.OK, response);
     }
 
     public Tuple<int, dynamic> GetUsuarioPorId(Guid id)
     {
+        _logger.LogInformation("[INICIO][GET_USUARIO_POR_ID] - Iniciando a consulta de usuário por ID.");
+        _logger.LogDebug($"[INICIO][GET_USUARIO_POR_ID] - Iniciando - consulta de usuário com Id: {id}.");
         var usuarios = _repository.UsuariosData.Values.Where(u => u.Id.Equals(id));
 
         if (usuarios.Count() == 0)
         {
+            _logger.LogInformation("[FIM][GET_USUARIO_POR_ID] - Usuário não encontrado.");
+            _logger.LogDebug($"[FIM][GET_USUARIO_POR_ID] - Usuário com Id: {id} não encontrado.");
             var erroReponse = MontarErro(
                 ErrosContants.COD_USUARIO_NAO_ENCONTRADO,
                 ErrosContants.MSG_USUARIO_NAO_ENCONTRADO
@@ -45,15 +54,18 @@ public class UsuarioService
         }
 
         var response = MontarOkResponse(usuarios);
-
+        _logger.LogInformation("[FIM][GET_USUARIO_POR_ID] - Consulta de usuário por ID concluída com sucesso.");
+        _logger.LogDebug($"[FIM][GET_USUARIO_POR_ID] - Usuário com Id: {id} encontrado com sucesso.");
         return new Tuple<int, dynamic>((int)HttpStatusCode.OK, response);
     }
 
     public Tuple<int, dynamic> PostUsuario(EntradaUsuarioDto entrada)
     {
+        _logger.LogInformation("[INICIO][POST_USUARIO] - Iniciando o cadastro de usuário.");
         var entradaValida = ValidarEntradaUsuario(entrada);
         if (entradaValida is SaidaErroDto)
         {
+            _logger.LogInformation("[ERRO][POST_USUARIO] - Erro ao cadastrar usuário.");
             return new Tuple<int, dynamic>((int)HttpStatusCode.BadRequest, entradaValida);
         }
 
@@ -62,6 +74,8 @@ public class UsuarioService
         var emailExisteNaLista = usuariosExistentes.Any(u => u.Email == entrada.Email);
         if (emailExisteNaLista)
         {
+            _logger.LogWarning("[ERRO][POST_USUARIO] - Conflito - E-mail já cadastrado.");
+            _logger.LogDebug($"[ERRO][POST_USUARIO] - Conflito - E-mail: {entrada.Email} já cadastrado.");
             var erroReponse = MontarErro(
                 ErrosContants.COD_EMAIL_CADASTRADO,
                 ErrosContants.MSG_EMAIL_CADASTRADO
@@ -82,15 +96,19 @@ public class UsuarioService
         var usuarios = new List<Usuario> { usuario };
 
         var response = MontarOkResponse(usuarios);
-
+        _logger.LogInformation("[FIM][POST_USUARIO] - Usuário cadastrado com sucesso.");
         return new Tuple<int, dynamic>((int)HttpStatusCode.OK, response);
     }
 
     public Tuple<int, dynamic> PutAlterarUsuarioPorId(Guid id, EntradaAlterarUsuarioDto entrada)
     {
+        _logger.LogInformation("[INICIO][PUT_ALTERAR_USUARIO] - Iniciando a alteração de usuário.");
+        _logger.LogDebug($"[INICIO][PUT_ALTERAR_USUARIO] - Iniciando - alteração de usuário com Id: {id}.");
         var entradaValida = ValidarEntradaAlterarUsuario(entrada);
         if (entradaValida is SaidaErroDto)
         {
+            _logger.LogInformation("[ERRO][PUT_ALTERAR_USUARIO] - Erro na validação da entrada.");
+            _logger.LogDebug($"[ERRO][PUT_ALTERAR_USUARIO] - Erro - Entrada inválida para usuário com Id: {id}.");
             return new Tuple<int, dynamic>((int)HttpStatusCode.BadRequest, entradaValida);
         }
 
@@ -103,6 +121,8 @@ public class UsuarioService
                 ErrosContants.COD_EMAIL_CADASTRADO,
                 ErrosContants.MSG_EMAIL_CADASTRADO
             );
+            _logger.LogWarning("[ERRO][PUT_ALTERAR_USUARIO] - Conflito - E-mail já cadastrado.");
+            _logger.LogDebug($"[ERRO][PUT_ALTERAR_USUARIO] - Conflito - E-mail: {entrada.Email} já cadastrado.");
             return new Tuple<int, dynamic>((int)HttpStatusCode.Conflict, erroReponse);
         }
 
@@ -114,7 +134,8 @@ public class UsuarioService
                 ErrosContants.COD_USUARIO_NAO_ENCONTRADO,
                 ErrosContants.MSG_USUARIO_NAO_ENCONTRADO
             );
-
+            _logger.LogInformation("[ERRO][PUT_ALTERAR_USUARIO] - Usuário não encontrado.");    
+            _logger.LogDebug($"[ERRO][PUT_ALTERAR_USUARIO] - Usuário com Id: {id} não encontrado.");    
             return new Tuple<int, dynamic>((int)HttpStatusCode.NotFound, erroReponse);
         }
 
@@ -125,12 +146,15 @@ public class UsuarioService
         var usuarios = new List<Usuario> { usuario };
 
         var response = MontarOkResponse(usuarios);
-
+        _logger.LogInformation("[FIM][PUT_ALTERAR_USUARIO] - Alteração de usuário concluída com sucesso.");
+        _logger.LogDebug($"[FIM][PUT_ALTERAR_USUARIO] - Usuário com Id: {id} alterado com sucesso.");
         return new Tuple<int, dynamic>((int)HttpStatusCode.OK, response);
     }
 
     public Tuple<int, dynamic> PatchDesativarUsuarioPorId(Guid id)
     {
+        _logger.LogInformation("[INÍCIO][PATCH_DESATIVAR_USUARIO] - Iniciando desativação de usuário.");    
+        _logger.LogDebug($"[INÍCIO][PATCH_DESATIVAR_USUARIO] - Iniciando - desativação de usuário com Id: {id}.");
         var usuario = _repository.UsuariosData.Values.FirstOrDefault(u => u.Id.Equals(id));
 
         if (usuario == null)
@@ -139,7 +163,8 @@ public class UsuarioService
                 ErrosContants.COD_USUARIO_NAO_ENCONTRADO,
                 ErrosContants.MSG_USUARIO_NAO_ENCONTRADO
             );
-
+            _logger.LogInformation("[ERRO][PATCH_DESATIVAR_USUARIO] - Usuário não encontrado.");
+            _logger.LogDebug($"[ERRO][PATCH_DESATIVAR_USUARIO] - Usuário com Id: {id} não encontrado.");
             return new Tuple<int, dynamic>((int)HttpStatusCode.NotFound, erroReponse);
         }
 
@@ -149,7 +174,8 @@ public class UsuarioService
         var usuarios = new List<Usuario> { usuario };
 
         var response = MontarOkResponse(usuarios);
-
+        _logger.LogInformation("[FIM][PATCH_DESATIVAR_USUARIO] - Desativação de usuário concluída com sucesso.");
+        _logger.LogDebug($"[FIM][PATCH_DESATIVAR_USUARIO] - Usuário com Id: {id} desativado com sucesso.");
         return new Tuple<int, dynamic>((int)HttpStatusCode.OK, response);
     }
 
@@ -219,54 +245,7 @@ public class UsuarioService
 
     private dynamic ValidarEntradaUsuario(EntradaUsuarioDto entrada)
     {
-        var listaDeErros = new List<RespostaErroDto>();
-
-        if (string.IsNullOrWhiteSpace(entrada.Nome) || entrada.Nome.Length < 3)
-        {
-            var erro = new RespostaErroDto
-            {
-                Codigo = ErrosContants.COD_NOME_INVALIDO,
-                Mensagem = ErrosContants.MSG_NOME_INVALIDO
-            };
-            listaDeErros.Add(erro);
-        }
-
-        if (!MailAddress.TryCreate(entrada.Email, out var endereco) || !endereco.Host.Contains('.'))
-        {
-            var erro = new RespostaErroDto
-            {
-                Codigo = ErrosContants.COD_EMAIL_INVALIDO,
-                Mensagem = ErrosContants.MSG_EMAIL_INVALIDO
-            };
-            listaDeErros.Add(erro);
-        }
-
-        if (entrada.Senha == null || entrada.Senha.Length < 8)
-        {
-            var erro = new RespostaErroDto
-            {
-                Codigo = ErrosContants.COD_SENHA_INVALIDA,
-                Mensagem = ErrosContants.MSG_SENHA_INVALIDA
-            };
-            listaDeErros.Add(erro);
-        }
-
-        if (listaDeErros.Count > 0)
-        {
-            var erroReponse = new SaidaErroDto
-            {
-                DadosResposta = listaDeErros,
-                TempoDaResposta = "14s",
-            };
-
-            return erroReponse;
-        }
-
-        return true;
-    }
-
-    private dynamic ValidarEntradaAlterarUsuario(EntradaAlterarUsuarioDto entrada)
-    {
+        _logger.LogInformation("[INICIO][POST_USUARIO_VALIDAÇÃO] - Iniciando a validação da entrada de usuário.");
         var listaDeErros = new List<RespostaErroDto>();
 
         if (string.IsNullOrWhiteSpace(entrada.Nome) || entrada.Nome.Length < 3)
@@ -277,6 +256,7 @@ public class UsuarioService
                 Mensagem = ErrosContants.MSG_NOME_INVALIDO,
             };
             listaDeErros.Add(erro);
+            _logger.LogDebug($"[ERRO][POST_USUARIO_VALIDAÇÃO] - Nome inválido: {entrada.Nome}");
         }
 
         if (!MailAddress.TryCreate(entrada.Email, out var endereco) || !endereco.Host.Contains('.'))
@@ -284,9 +264,21 @@ public class UsuarioService
             var erro = new RespostaErroDto
             {
                 Codigo = ErrosContants.COD_EMAIL_INVALIDO,
-                Mensagem = ErrosContants.MSG_EMAIL_INVALIDO
+                Mensagem = ErrosContants.MSG_EMAIL_INVALIDO,
             };
             listaDeErros.Add(erro);
+            _logger.LogDebug($"[ERRO][POST_USUARIO_VALIDAÇÃO] - E-mail inválido: {entrada.Email}");
+        }
+
+        if (entrada.Senha == null || entrada.Senha.Length < 8)
+        {
+            var erro = new RespostaErroDto
+            {
+                Codigo = ErrosContants.COD_SENHA_INVALIDA,
+                Mensagem = ErrosContants.MSG_SENHA_INVALIDA,
+            };
+            listaDeErros.Add(erro);
+            _logger.LogDebug($"[ERRO][POST_USUARIO_VALIDAÇÃO] - Senha inválida: {entrada.Senha}");
         }
 
         if (listaDeErros.Count > 0)
@@ -294,12 +286,54 @@ public class UsuarioService
             var erroReponse = new SaidaErroDto
             {
                 DadosResposta = listaDeErros,
-                TempoDaResposta = "14s",
+                TempoDaResposta = "- ms",
             };
+            _logger.LogInformation("[ERRO][POST_USUARIO_VALIDAÇÃO] - Erro na validação da entrada.");
+            return erroReponse;
+        }
+        _logger.LogInformation("[SUCESSO][POST_USUARIO_VALIDAÇÃO] - Entrada de usuário válida.");
+        return true;
+    }
 
+    private dynamic ValidarEntradaAlterarUsuario(EntradaAlterarUsuarioDto entrada)
+    {
+        _logger.LogInformation("[INICIO][PUT_ALTERAR_USUARIO_VALIDAÇÃO] - Iniciando a validação da entrada de alteração de usuário.");
+        var listaDeErros = new List<RespostaErroDto>();
+
+        if (string.IsNullOrWhiteSpace(entrada.Nome) || entrada.Nome.Length < 3)
+        {
+            var erro = new RespostaErroDto
+            {
+                Codigo = ErrosContants.COD_NOME_INVALIDO,
+                Mensagem = ErrosContants.MSG_NOME_INVALIDO,
+            };
+            listaDeErros.Add(erro);
+            _logger.LogDebug($"[ERRO][PUT_ALTERAR_USUARIO_VALIDAÇÃO] - Nome inválido: {entrada.Nome}");
+        }
+
+        if (!MailAddress.TryCreate(entrada.Email, out var endereco) || !endereco.Host.Contains('.'))
+        {
+            var erro = new RespostaErroDto
+            {
+                Codigo = ErrosContants.COD_EMAIL_INVALIDO,
+                Mensagem = ErrosContants.MSG_EMAIL_INVALIDO,
+            };
+            listaDeErros.Add(erro);
+            _logger.LogDebug($"[ERRO][PUT_ALTERAR_USUARIO_VALIDAÇÃO] - E-mail inválido: {entrada.Email}");
+        }
+
+        if (listaDeErros.Count > 0)
+        {
+            var erroReponse = new SaidaErroDto
+            {
+                DadosResposta = listaDeErros,
+                TempoDaResposta = "- ms",
+            };
+            _logger.LogInformation("[ERRO][PUT_ALTERAR_USUARIO_VALIDAÇÃO] - Erro na validação da entrada.");
             return erroReponse;
         }
 
+        _logger.LogInformation("[SUCESSO][PUT_ALTERAR_USUARIO_VALIDAÇÃO] - Entrada de usuário válida.");
         return true;
     }
 }

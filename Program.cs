@@ -10,6 +10,22 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<UsuarioRepository>();
 
+// Lê o array do appsettings.json (retorna array vazio se não estiver configurado)
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+const string AllowFrontendPolicy = "AllowFrontendPolicy";
+builder.Services.AddCors(op =>
+{
+    op.AddPolicy(name: AllowFrontendPolicy, policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     // camelCase nas propriedades (já é o padrão no ASP.NET Core; explícito aqui para a aula)
@@ -34,6 +50,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(AllowFrontendPolicy);
 app.MapUsuarios();
 app.Run();
 
