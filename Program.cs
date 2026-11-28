@@ -11,18 +11,14 @@ builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<UsuarioRepository>();
 
 // Lê o array do appsettings.json (retorna array vazio se não estiver configurado)
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>() ?? [];
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
 
 const string AllowFrontendPolicy = "AllowFrontendPolicy";
 builder.Services.AddCors(op =>
 {
     op.AddPolicy(name: AllowFrontendPolicy, policy =>
     {
-        policy.WithOrigins(allowedOrigins)
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
     });
 });
 
@@ -42,15 +38,20 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 var app = builder.Build();
-// Configure the HTTP request pipeline.
+
+app.UseExceptionHandler("/Error");
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseSwaggerUI(op => op.SwaggerEndpoint("/openapi/v1.json", "API - Usuários"));
+    app.UseSwaggerUI(op =>
+    {
+        op.SwaggerEndpoint("/openapi/v1.json", "API - Usuários");
+    });
 }
 
 app.UseHttpsRedirection();
 app.UseCors(AllowFrontendPolicy);
 app.MapUsuarios();
+app.MapErrorEndpoint();
 app.Run();
-

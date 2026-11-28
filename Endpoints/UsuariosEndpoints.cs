@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Projeto_Final_API_Usuarios.Dtos;
+using Projeto_Final_API_Usuarios.Filters;
 using Projeto_Final_API_Usuarios.Services;
 
 namespace Projeto_Final_API_Usuarios.Endpoints;
@@ -15,34 +16,44 @@ public static class UsuariosEndpoints
         - OK - Implementar a lógica de medir o  tempo de resposta e
         - OK - Ler a lista de origens permitidas a partir do appsettings.json.
         - OK - Criar logs usando ILogger.
+        - OK - Implementar um EndpointFilter;
+        - OK - Tratar os erros 500 lançando exceção e capturando no middleware, retornando um erro genérico para o usuário;
 
-        - Tratar os erros 500 lançando exceção e capturando no middleware, retornando um erro genérico para o usuário;
         - Criar a lógica de salvar um hash da senha do usuário, não salvar a senha em texto puro;
         - Criar um README.md e explicar porque a senha hash é diferente de criptografia.
         - Implementar um Midleware customizado.
-        - Implementar um EndpointFilter;
         - Informar no README como foi feita a lógica de medir  o tempo e registrar que está em UTC.
         
         ADICIONAIS:
-        - Implementar um banco local e usar EF Core para persistir os dados.
+        - Implementar um banco local SQLite e usar EF Core para persistir os dados.
         - Documentação Swagger.
+        - Implementar testes unitários e de integração.
+        - Usar FluentValidation para validar os dados de entrada.
     */
 
     // Classe para agrupar os logs do endpoint de usuários
     public class UsuariosEnpointsLogs { }
 
-    public static RouteGroupBuilder MapUsuarios(this IEndpointRouteBuilder app)
+    public static RouteGroupBuilder MapUsuarios(
+        this IEndpointRouteBuilder app
+    )
     {
-        var usuarios = app.MapGroup("/api/v1/usuarios");
+        var usuarios = app.MapGroup("/api/v1/usuarios")
+            .AddEndpointFilter<ApiKeyEndpointFilter>();
 
-        usuarios.MapGet("/", ([FromServices] UsuarioService usuarioService, ILogger<UsuariosEnpointsLogs> logger) =>
-            ListarUsuarios(usuarioService, logger)
+        usuarios.MapGet(
+            "/",
+            ([FromServices] UsuarioService usuarioService, ILogger<UsuariosEnpointsLogs> logger) =>
+                ListarUsuarios(usuarioService, logger)
         );
 
         usuarios.MapGet(
             "/{id:guid}",
-            ([FromServices] UsuarioService usuarioService, ILogger<UsuariosEnpointsLogs> logger, Guid id) =>
-                ConsultaUsuarioPorId(usuarioService, logger, id)
+            (
+                [FromServices] UsuarioService usuarioService,
+                ILogger<UsuariosEnpointsLogs> logger,
+                Guid id
+            ) => ConsultaUsuarioPorId(usuarioService, logger, id)
         );
 
         usuarios.MapPost(
@@ -66,8 +77,11 @@ public static class UsuariosEndpoints
 
         usuarios.MapPatch(
             "/{id:guid}/desativacao",
-            ([FromServices] UsuarioService usuarioService, [FromServices] ILogger<UsuariosEnpointsLogs> logger, Guid id) =>
-                DesativarUsuarioPorId(usuarioService, logger, id)
+            (
+                [FromServices] UsuarioService usuarioService,
+                [FromServices] ILogger<UsuariosEnpointsLogs> logger,
+                Guid id
+            ) => DesativarUsuarioPorId(usuarioService, logger, id)
         );
 
         return usuarios;
@@ -211,7 +225,10 @@ public static class UsuariosEndpoints
         }
     }
 
-    private static object ListarUsuarios(UsuarioService usuarioService, ILogger<UsuariosEnpointsLogs> logger)
+    private static object ListarUsuarios(
+        UsuarioService usuarioService,
+        ILogger<UsuariosEnpointsLogs> logger
+    )
     {
         logger.LogInformation("[INICIO][LISTAR] - Iniciando a listagem de usuários.");
         var cronometro = Stopwatch.StartNew();
