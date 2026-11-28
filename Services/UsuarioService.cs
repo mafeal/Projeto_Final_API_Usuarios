@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Mail;
+using Microsoft.AspNetCore.Identity;
 using Projeto_Final_API_Usuarios.Constants;
 using Projeto_Final_API_Usuarios.Dtos;
 using Projeto_Final_API_Usuarios.Models;
@@ -87,9 +88,10 @@ public class UsuarioService
         {
             Nome = entrada.Nome!,
             Email = entrada.Email!,
-            SenhaHash = "#Senha_" + entrada.Senha,
             Cargo = entrada.Cargo!,
         };
+
+        GerarSenhaHash(usuario, entrada.Senha!);
 
         _repository.UsuariosData.TryAdd(usuario.Id, usuario);
 
@@ -98,6 +100,12 @@ public class UsuarioService
         var response = MontarOkResponse(usuarios);
         _logger.LogInformation("[FIM][POST_USUARIO] - Usuário cadastrado com sucesso.");
         return new Tuple<int, dynamic>((int)HttpStatusCode.OK, response);
+    }
+
+    private void GerarSenhaHash(Usuario usuario, string senha)
+    {
+        PasswordHasher<Usuario> _passwordHasher = new();
+        usuario.SenhaHash = _passwordHasher.HashPassword(usuario, senha);
     }
 
     public Tuple<int, dynamic> PutAlterarUsuarioPorId(Guid id, EntradaAlterarUsuarioDto entrada)
