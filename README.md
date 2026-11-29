@@ -11,6 +11,8 @@
 -- ```"https://brunotrbr.github.io"```
 -- Para incluir outras origens, basta adicionar a URL no array ```AllowedOrigins``` no ```appsettings.json```.
 
+- A Collection do Postman com os endoints para teste está salva na pasta docs, assim como o Swagger Json.
+
 #### QUESTÕES DO PROJETO:
 
 **1-** Porque a senha Hash é diferente de Criptografia?
