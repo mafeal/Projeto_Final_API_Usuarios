@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Projeto_Final_API_Usuarios.Endpoints;
+using Projeto_Final_API_Usuarios.Middlewares;
 using Projeto_Final_API_Usuarios.Repositories;
 using Projeto_Final_API_Usuarios.Services;
 
@@ -52,6 +53,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors(AllowFrontendPolicy);
+app.UseMiddleware<RequisicaoIdConfigMiddleware>();
 app.MapUsuarios();
 app.MapErrorEndpoint();
 app.Run();

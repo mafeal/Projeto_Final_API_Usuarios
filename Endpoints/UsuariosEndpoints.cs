@@ -18,11 +18,29 @@ public static class UsuariosEndpoints
         - OK - Criar logs usando ILogger.
         - OK - Implementar um EndpointFilter;
         - OK - Tratar os erros 500 lançando exceção e capturando no middleware, retornando um erro genérico para o usuário;
+        - OK - Criar a lógica de salvar um hash da senha do usuário, não salvar a senha em texto puro;
 
-        - Criar a lógica de salvar um hash da senha do usuário, não salvar a senha em texto puro;
-        - Criar um README.md e explicar porque a senha hash é diferente de criptografia.
-        - Implementar um Midleware customizado.
-        - Informar no README como foi feita a lógica de medir  o tempo e registrar que está em UTC.
+        - Implementar um Middleware customizado -  Id da requisição no header.
+
+        - Criar um README.md e explicar:
+            * porque a senha hash é diferente de criptografia.
+            * como foi feita a lógica de medir o tempo.
+            * registrar que os horarios estao em UTC.
+            * explicar a política de CORS e como foi testar no navegador.
+            * explicar que os dados em memória são perdidos quando a aplicação é reiniciada.
+            * instruções de execução e a sequência de testes. Se o arquivo .http depender de IDs gerados durante a execução, explique como substituí-los ou utilize variáveis compatíveis com a ferramenta escolhida.
+
+        - Collection com as seguintes situações:
+            ✅ 1. Cadastro de usuário válido (201) e consulta pelo ID criado (200).
+            ✅ 2. Listagem de usuários (200).
+            ✅ 3. Atualização dos dados de um usuário (200).
+            ✅ 4. Desativação e consulta posterior com ativo: false.
+            ❌ 5. Consulta de ID inexistente (404).
+            ❌ 6. Tentativa de cadastrar e-mail duplicado (409).
+            ❌ 7. Envio de dados inválidos (400).
+            ✅ 8. Ausência de senha e senha_hash em todas as respostas.
+            ✅ 9. Formato snake_case, omissão de nulos e envelope de resposta.
+            ❌ 10. Evidência do middleware, do Endpoint Filter e de um registro de log, com orientação de como reproduzir.
         
         ADICIONAIS:
         - Implementar um banco local SQLite e usar EF Core para persistir os dados.
@@ -34,12 +52,9 @@ public static class UsuariosEndpoints
     // Classe para agrupar os logs do endpoint de usuários
     public class UsuariosEnpointsLogs { }
 
-    public static RouteGroupBuilder MapUsuarios(
-        this IEndpointRouteBuilder app
-    )
+    public static RouteGroupBuilder MapUsuarios(this IEndpointRouteBuilder app)
     {
-        var usuarios = app.MapGroup("/api/v1/usuarios")
-            .AddEndpointFilter<ApiKeyEndpointFilter>();
+        var usuarios = app.MapGroup("/api/v1/usuarios").AddEndpointFilter<ApiKeyEndpointFilter>();
 
         usuarios.MapGet(
             "/",
@@ -104,6 +119,8 @@ public static class UsuariosEndpoints
             {
                 logger.LogInformation("[ERRO][DESATIVAR] - Usuário não encontrado.");
                 logger.LogError($"[ERRO][DESATIVAR] - Usuário com Id: {id} não encontrado.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.NotFound(response.Item2);
             }
             case (int)HttpStatusCode.OK:
@@ -124,6 +141,8 @@ public static class UsuariosEndpoints
                 logger.LogError(
                     $"[ERRO][DESATIVAR] - Erro não esperado ao desativar usuário com Id: {id}."
                 );
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
 
                 return Results.InternalServerError();
             }
@@ -150,12 +169,16 @@ public static class UsuariosEndpoints
                 logger.LogError(
                     $"[ERRO][ATUALIZAR] - Erro na atualização de usuários com Id: {id} | Dados inválidos."
                 );
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.BadRequest(response.Item2);
             }
             case (int)HttpStatusCode.NotFound:
             {
                 logger.LogInformation("[ERRO][ATUALIZAR] - Usuário não encontrado.");
-                logger.LogError($"[ERRO][ATUALIZAR] - Usuário com Id: {id} não encontrado.");
+                    logger.LogError($"[ERRO][ATUALIZAR] - Usuário com Id: {id} não encontrado.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.NotFound(response.Item2);
             }
             case (int)HttpStatusCode.Conflict:
@@ -164,6 +187,8 @@ public static class UsuariosEndpoints
                 logger.LogError(
                     $"[ERRO][ATUALIZAR] - Erro ao atualizar usuário com Id: {id} | Conflito."
                 );
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.Conflict(response.Item2);
             }
             case (int)HttpStatusCode.OK:
@@ -182,6 +207,8 @@ public static class UsuariosEndpoints
                 logger.LogError(
                     $"[ERRO][ATUALIZAR] - Erro inesperado ao atualizar usuário com Id: {id} | Erro desconhecido."
                 );
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.InternalServerError();
             }
         }
@@ -203,11 +230,15 @@ public static class UsuariosEndpoints
             case (int)HttpStatusCode.BadRequest:
             {
                 logger.LogInformation("[ERRO][CADASTRAR] - Erro ao cadastrar usuario.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.BadRequest(response.Item2);
             }
             case (int)HttpStatusCode.Conflict:
             {
                 logger.LogInformation("[ERRO][CADASTRAR] - Erro ao cadastrar usuario.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.Conflict(response.Item2);
             }
             case (int)HttpStatusCode.OK:
@@ -220,6 +251,8 @@ public static class UsuariosEndpoints
             default:
             {
                 logger.LogInformation("[ERRO][CADASTRAR] - Erro ao cadastrar usuario.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.InternalServerError();
             }
         }
@@ -250,6 +283,8 @@ public static class UsuariosEndpoints
             }
             default:
                 logger.LogInformation("[ERRO][LISTAR] - Erro ao listar usuários.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.InternalServerError();
         }
     }
@@ -270,7 +305,9 @@ public static class UsuariosEndpoints
             case (int)HttpStatusCode.NotFound:
             {
                 logger.LogInformation("[ERRO][CONSULTAR] - Usuário não encontrado.");
-                logger.LogError($"[ERRO][CONSULTAR] - Usuário com Id: {id} não encontrado.");
+                    logger.LogError($"[ERRO][CONSULTAR] - Usuário com Id: {id} não encontrado.");
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.NotFound(response.Item2);
             }
             case (int)HttpStatusCode.OK:
@@ -289,6 +326,8 @@ public static class UsuariosEndpoints
                 logger.LogError(
                     $"[ERRO][CONSULTAR] - Erro inesperado ao consultar usuário com Id: {id} | Erro desconhecido."
                 );
+                cronometro.Stop();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.InternalServerError();
             }
         }
