@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.OpenApi;
 using Projeto_Final_API_Usuarios.Endpoints;
 using Projeto_Final_API_Usuarios.Middlewares;
 using Projeto_Final_API_Usuarios.Repositories;
@@ -7,7 +8,44 @@ using Projeto_Final_API_Usuarios.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??=
+            new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["ApiKey"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.ApiKey,
+            Name = "x-api-Key",
+            In = ParameterLocation.Header,
+            Description = "Chave de API"
+        };
+
+        document.Paths ??= new OpenApiPaths();
+
+        // Aplica a todos os endpoints descritos neste documento.
+        foreach (var path in document.Paths.Values)
+        {
+            if (path.Operations is null)
+            {
+                continue;
+            }
+
+            foreach (var operation in path.Operations.Values)
+            {
+                operation.Security ??= [];
+                operation.Security.Add(new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference("ApiKey", document)] = []
+                });
+            }
+        }
+
+        return Task.CompletedTask;
+    });
+});
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddSingleton<UsuarioRepository>();
 

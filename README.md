@@ -67,7 +67,7 @@ Com a aplicação em execução em ambiente de desenvolvimento (`Development`), 
 * **Documento JSON OpenAPI:** `https://localhost:7168/openapi/v1.json`
 
 ### Autenticação nos testes
-Para testar rotas protegidas, inclua o header abaixo nas requisições:
+Para testar rotas protegidas, informe a API Key em "Authorize" no Swagger ou inclua o header abaixo nas requisições via Postman:
 ```http
 X-Api-Key: "api_test_9f8e7d6c5b4a39281706f5e4d3c2b1a0"
 ```

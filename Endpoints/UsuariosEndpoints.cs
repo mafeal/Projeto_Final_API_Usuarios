@@ -9,37 +9,8 @@ namespace Projeto_Final_API_Usuarios.Endpoints;
 
 public static class UsuariosEndpoints
 {
-    /*
-        REGRAS DO PROJETO:
-        - OK - Tratar o e-mail como case insensitive;
-        - OK - Configurar uma política de CORS para a origem https://brunotrbr.github.io
-        - OK - Implementar a lógica de medir o  tempo de resposta e
-        - OK - Ler a lista de origens permitidas a partir do appsettings.json.
-        - OK - Criar logs usando ILogger.
-        - OK - Implementar um EndpointFilter;
-        - OK - Tratar os erros 500 lançando exceção e capturando no middleware, retornando um erro genérico para o usuário;
-        - OK - Criar a lógica de salvar um hash da senha do usuário, não salvar a senha em texto puro;
-        - OK - Implementar um Middleware customizado -  Id da requisição no header.
-
-        - Criar um README.md e explicar:
-            * ✅ porque a senha hash é diferente de criptografia.
-            * ✅ como foi feita a lógica de medir o tempo.
-            * ✅ registrar que os horarios estao em UTC.
-            * ✅ explicar a política de CORS e como foi testar no navegador.
-            * ✅ explicar que os dados em memória são perdidos quando a aplicação é reiniciada.
+    /* - Criar um README.md e explicar:
             * instruções de execução e a sequência de testes. Se o arquivo .http depender de IDs gerados durante a execução, explique como substituí-los ou utilize variáveis compatíveis com a ferramenta escolhida.
-
-        - Collection com as seguintes situações:
-            ✅ 1. Cadastro de usuário válido (201) e consulta pelo ID criado (200).
-            ✅ 2. Listagem de usuários (200).
-            ✅ 3. Atualização dos dados de um usuário (200).
-            ✅ 4. Desativação e consulta posterior com ativo: false.
-            ❌ 5. Consulta de ID inexistente (404).
-            ❌ 6. Tentativa de cadastrar e-mail duplicado (409).
-            ❌ 7. Envio de dados inválidos (400).
-            ✅ 8. Ausência de senha e senha_hash em todas as respostas.
-            ✅ 9. Formato snake_case, omissão de nulos e envelope de resposta.
-            ❌ 10. Evidência do middleware, do Endpoint Filter e de um registro de log, com orientação de como reproduzir.
         
         ADICIONAIS:
         - Implementar um banco local SQLite e usar EF Core para persistir os dados.
@@ -55,48 +26,97 @@ public static class UsuariosEndpoints
     {
         var usuarios = app.MapGroup("/api/v1/usuarios").AddEndpointFilter<ApiKeyEndpointFilter>();
 
-        usuarios.MapGet(
-            "/",
-            ([FromServices] UsuarioService usuarioService, ILogger<UsuariosEnpointsLogs> logger) =>
-                ListarUsuarios(usuarioService, logger)
-        );
+        usuarios
+            .MapGet(
+                "/",
+                (
+                    [FromServices] UsuarioService usuarioService,
+                    ILogger<UsuariosEnpointsLogs> logger
+                ) => ListarUsuarios(usuarioService, logger)
+            )
+            .WithName("Listar Usuarios")
+            .WithTags("Usuários")
+            .WithSummary("Lista todos os usuários")
+            .WithDescription("Retorna os usuários cadastrados.")
+            .Produces<SaidaUsuarioDto>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status204NoContent)
+            .Produces(StatusCodes.Status401Unauthorized);
 
-        usuarios.MapGet(
-            "/{id:guid}",
-            (
-                [FromServices] UsuarioService usuarioService,
-                ILogger<UsuariosEnpointsLogs> logger,
-                Guid id
-            ) => ConsultaUsuarioPorId(usuarioService, logger, id)
-        );
+        usuarios
+            .MapGet(
+                "/{id:guid}",
+                (
+                    [FromServices] UsuarioService usuarioService,
+                    ILogger<UsuariosEnpointsLogs> logger,
+                    Guid id
+                ) => ConsultaUsuarioPorId(usuarioService, logger, id)
+            )
+            .WithName("Consultar Usuario por Id")
+            .WithTags("Usuários")
+            .WithSummary("Consulta um usuário pelo Id")
+            .WithDescription("Retorna o usuário correspondente ao Id informado.")
+            .Produces<SaidaUsuarioDto>(StatusCodes.Status200OK)
+            .Produces<SaidaErroDto>(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status500InternalServerError);
 
-        usuarios.MapPost(
-            "/",
-            (
-                [FromServices] UsuarioService usuarioService,
-                ILogger<UsuariosEnpointsLogs> logger,
-                EntradaUsuarioDto entrada
-            ) => CadastrarUsuario(usuarioService, logger, entrada)
-        );
+        usuarios
+            .MapPost(
+                "/",
+                (
+                    [FromServices] UsuarioService usuarioService,
+                    ILogger<UsuariosEnpointsLogs> logger,
+                    EntradaUsuarioDto entrada
+                ) => CadastrarUsuario(usuarioService, logger, entrada)
+            )
+            .WithName("Cadastrar Usuario")
+            .WithTags("Usuários")
+            .WithSummary("Cadastra um novo usuário")
+            .WithDescription("Registra um novo usuário no sistema.")
+            .Produces<SaidaUsuarioDto>(StatusCodes.Status201Created)
+            .Produces<SaidaErroDto>(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces<SaidaErroDto>(StatusCodes.Status409Conflict)
+            .Produces(StatusCodes.Status500InternalServerError);
 
-        usuarios.MapPut(
-            "/{id:guid}",
-            (
-                [FromServices] UsuarioService usuarioService,
-                ILogger<UsuariosEnpointsLogs> logger,
-                Guid id,
-                EntradaAlterarUsuarioDto entrada
-            ) => AtualizarUsuario(usuarioService, logger, id, entrada)
-        );
+        usuarios
+            .MapPut(
+                "/{id:guid}",
+                (
+                    [FromServices] UsuarioService usuarioService,
+                    ILogger<UsuariosEnpointsLogs> logger,
+                    Guid id,
+                    EntradaAlterarUsuarioDto entrada
+                ) => AtualizarUsuario(usuarioService, logger, id, entrada)
+            )
+            .WithName("Atualizar Usuario")
+            .WithTags("Usuários")
+            .WithSummary("Atualiza um usuário existente")
+            .WithDescription("Altera os dados de um usuário existente no sistema.")
+            .Produces<SaidaUsuarioDto>(StatusCodes.Status200OK)
+            .Produces<SaidaErroDto>(StatusCodes.Status400BadRequest)
+            .Produces<SaidaErroDto>(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces<SaidaErroDto>(StatusCodes.Status409Conflict)
+            .Produces(StatusCodes.Status500InternalServerError);
 
-        usuarios.MapPatch(
-            "/{id:guid}/desativacao",
-            (
-                [FromServices] UsuarioService usuarioService,
-                [FromServices] ILogger<UsuariosEnpointsLogs> logger,
-                Guid id
-            ) => DesativarUsuarioPorId(usuarioService, logger, id)
-        );
+        usuarios
+            .MapPatch(
+                "/{id:guid}/desativacao",
+                (
+                    [FromServices] UsuarioService usuarioService,
+                    [FromServices] ILogger<UsuariosEnpointsLogs> logger,
+                    Guid id
+                ) => DesativarUsuarioPorId(usuarioService, logger, id)
+            )
+            .WithName("Desativar Usuario")
+            .WithTags("Usuários")
+            .WithSummary("Desativa um usuário existente")
+            .WithDescription("Desativa um usuário existente no sistema, sem excluí-lo.")
+            .Produces<SaidaUsuarioDto>(StatusCodes.Status200OK)
+            .Produces<SaidaErroDto>(StatusCodes.Status404NotFound)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status500InternalServerError);
 
         return usuarios;
     }
@@ -175,7 +195,7 @@ public static class UsuariosEndpoints
             case (int)HttpStatusCode.NotFound:
             {
                 logger.LogInformation("[ERRO][ATUALIZAR] - Usuário não encontrado.");
-                    logger.LogError($"[ERRO][ATUALIZAR] - Usuário com Id: {id} não encontrado.");
+                logger.LogError($"[ERRO][ATUALIZAR] - Usuário com Id: {id} não encontrado.");
                 cronometro.Stop();
                 response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.NotFound(response.Item2);
@@ -304,7 +324,7 @@ public static class UsuariosEndpoints
             case (int)HttpStatusCode.NotFound:
             {
                 logger.LogInformation("[ERRO][CONSULTAR] - Usuário não encontrado.");
-                    logger.LogError($"[ERRO][CONSULTAR] - Usuário com Id: {id} não encontrado.");
+                logger.LogError($"[ERRO][CONSULTAR] - Usuário com Id: {id} não encontrado.");
                 cronometro.Stop();
                 response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.NotFound(response.Item2);
