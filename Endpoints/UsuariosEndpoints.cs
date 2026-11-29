@@ -9,16 +9,6 @@ namespace Projeto_Final_API_Usuarios.Endpoints;
 
 public static class UsuariosEndpoints
 {
-    /* - Criar um README.md e explicar:
-            * instruções de execução e a sequência de testes. Se o arquivo .http depender de IDs gerados durante a execução, explique como substituí-los ou utilize variáveis compatíveis com a ferramenta escolhida.
-        
-        ADICIONAIS:
-        - Implementar um banco local SQLite e usar EF Core para persistir os dados.
-        - Documentação Swagger.
-        - Implementar testes unitários e de integração.
-        - Usar FluentValidation para validar os dados de entrada.
-    */
-
     // Classe para agrupar os logs do endpoint de usuários
     public class UsuariosEnpointsLogs { }
 
