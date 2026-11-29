@@ -19,15 +19,14 @@ public static class UsuariosEndpoints
         - OK - Implementar um EndpointFilter;
         - OK - Tratar os erros 500 lançando exceção e capturando no middleware, retornando um erro genérico para o usuário;
         - OK - Criar a lógica de salvar um hash da senha do usuário, não salvar a senha em texto puro;
-
-        - Implementar um Middleware customizado -  Id da requisição no header.
+        - OK - Implementar um Middleware customizado -  Id da requisição no header.
 
         - Criar um README.md e explicar:
-            * porque a senha hash é diferente de criptografia.
-            * como foi feita a lógica de medir o tempo.
-            * registrar que os horarios estao em UTC.
-            * explicar a política de CORS e como foi testar no navegador.
-            * explicar que os dados em memória são perdidos quando a aplicação é reiniciada.
+            * ✅ porque a senha hash é diferente de criptografia.
+            * ✅ como foi feita a lógica de medir o tempo.
+            * ✅ registrar que os horarios estao em UTC.
+            * ✅ explicar a política de CORS e como foi testar no navegador.
+            * ✅ explicar que os dados em memória são perdidos quando a aplicação é reiniciada.
             * instruções de execução e a sequência de testes. Se o arquivo .http depender de IDs gerados durante a execução, explique como substituí-los ou utilize variáveis compatíveis com a ferramenta escolhida.
 
         - Collection com as seguintes situações:
