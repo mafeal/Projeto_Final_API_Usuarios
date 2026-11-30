@@ -111,7 +111,7 @@ public static class UsuariosEndpoints
         return usuarios;
     }
 
-    private static object DesativarUsuarioPorId(
+    private static async Task<object> DesativarUsuarioPorId(
         UsuarioService usuarioService,
         ILogger<UsuariosEnpointsLogs> logger,
         Guid id
@@ -120,7 +120,7 @@ public static class UsuariosEndpoints
         logger.LogInformation("[INICIO][DESATIVAR] - Iniciando a desativação de usuário.");
         logger.LogDebug($"[INICIO][DESATIVAR] - Iniciando - desativação de usuário com Id: {id}.");
         var cronometro = Stopwatch.StartNew();
-        var response = usuarioService.PatchDesativarUsuarioPorId(id);
+        var response = await usuarioService.PatchDesativarUsuarioPorId(id);
 
         switch (response.Item1)
         {
@@ -139,7 +139,7 @@ public static class UsuariosEndpoints
                     $"[FIM][DESATIVAR] - Finalizando - desativação de usuário com Id: {id} com sucesso."
                 );
                 cronometro.Stop();
-                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.Ok(response.Item2);
             }
             default:
@@ -158,7 +158,7 @@ public static class UsuariosEndpoints
         }
     }
 
-    private static object AtualizarUsuario(
+    private static async Task<object>  AtualizarUsuario(
         UsuarioService usuarioService,
         ILogger<UsuariosEnpointsLogs> logger,
         Guid id,
@@ -168,7 +168,7 @@ public static class UsuariosEndpoints
         logger.LogInformation("[INICIO][ATUALIZAR] - Iniciando a atualização de usuários.");
         logger.LogDebug($"[INICIO][ATUALIZAR] - Iniciando - atualização de usuário com Id: {id}.");
         var cronometro = Stopwatch.StartNew();
-        var response = usuarioService.PutAlterarUsuarioPorId(id, entrada);
+        var response = await usuarioService.PutAlterarUsuarioPorId(id, entrada);
 
         switch (response.Item1)
         {
@@ -223,7 +223,7 @@ public static class UsuariosEndpoints
         }
     }
 
-    private static object CadastrarUsuario(
+    private static async Task<object> CadastrarUsuario(
         UsuarioService usuarioService,
         ILogger<UsuariosEnpointsLogs> logger,
         EntradaUsuarioDto entrada
@@ -232,7 +232,7 @@ public static class UsuariosEndpoints
         logger.LogInformation("[INICIO][CADASTRAR] - Iniciando o cadastro de usuários.");
 
         var cronometro = Stopwatch.StartNew();
-        var response = usuarioService.PostUsuario(entrada);
+        var response = await usuarioService.PostUsuario(entrada);
 
         switch (response.Item1)
         {
@@ -326,7 +326,7 @@ public static class UsuariosEndpoints
                     $"[FIM][CONSULTAR] - Finalizando - consulta de usuário com Id: {id} com sucesso."
                 );
                 cronometro.Stop();
-                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString();
+                response.Item2.TempoDaResposta = cronometro.ElapsedMilliseconds.ToString() + " ms";
                 return Results.Ok(response.Item2);
             }
             default:

@@ -6,12 +6,12 @@
 #### INFORMAÇÕES IMPORTANTES:
 
 - Os horários retornados nas chamadas estão em UTC.
-- Os dados são salvos em memória, então sarão perdidos a cada reinicialização.
 - A política de Cors está configurada para aceitar os seguinte origem externa:
 -- ```"https://brunotrbr.github.io"```
 -- Para incluir outras origens, basta adicionar a URL no array ```AllowedOrigins``` no ```appsettings.json```.
 
 - A Collection do Postman com os endoints para teste está salva na pasta docs, assim como o Swagger Json.
+- **Extra -** Banco de dados em SQLight implementado localmente, bastando rodar o projeto uma primeira vez para ele criar o banco, já com dados de exemplo.
 
 #### QUESTÕES DO PROJETO:
 
@@ -48,10 +48,7 @@ cd Projeto_Final_API_Usuarios
 ```
 
 ### 2. Aplicar Migrations (Banco de Dados)
-*Nota: Se o projeto já aplica migrations automaticamente na inicialização, você pode pular esta etapa.*
-```bash
-dotnet ef database update
-```
+**Nota:** *As migrations rodam automaticamente na primeira vez que der ```dotnet run```.*
 
 ### 3. Executar a aplicação
 ```bash
