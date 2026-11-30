@@ -92,10 +92,11 @@ X-Api-Key: "api_test_9f8e7d6c5b4a39281706f5e4d3c2b1a0"
 ├── Projeto_Final_API_Usuarios/
 │   ├── Constants/       # Constantes do projeto
 │   ├── Dtos/            # Data Transfers Objects de entrada e saída da API
-│   ├── Data/            # DbContext e Migrations (EF Core)
+│   ├── Data/            # DbContext (EF Core)
 │   ├── Endpoints/       # Definição das rotas agrupadas (MapGroup)
 │   ├── Filters/         # Filtro que verifica a API Key nas requisições
 │   ├── Middlewares/     # Middleware que insere o Request_ID no header da requisição para rastreamento das chamadas
+│   ├── Migrations/      # Migrations de criação do banco (EF Core)
 │   ├── Models/          # Entidades de persistência no banco
 │   ├── Repositories/    # Métodos de consulta e persistência no banco de dados
 │   ├── Services/        # Métodos que gerenciam as regras de negócio
