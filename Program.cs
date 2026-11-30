@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using Projeto_Final_API_Usuarios.Data;
 using Projeto_Final_API_Usuarios.Endpoints;
 using Projeto_Final_API_Usuarios.Middlewares;
 using Projeto_Final_API_Usuarios.Repositories;
@@ -47,7 +49,9 @@ builder.Services.AddOpenApi(options =>
     });
 });
 builder.Services.AddScoped<UsuarioService>();
-builder.Services.AddSingleton<UsuarioRepository>();
+builder.Services.AddScoped<UsuarioRepository>();
+builder.Services.AddDbContext<UsuariosDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Lê o array do appsettings.json (retorna array vazio se não estiver configurado)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
@@ -87,6 +91,13 @@ if (app.Environment.IsDevelopment())
     {
         op.SwaggerEndpoint("/openapi/v1.json", "API - Usuários");
     });
+}
+
+// 2. Cria o banco e aplica as Migrations automaticamente ao rodar o projeto
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<UsuariosDbContext>();
+    db.Database.Migrate();
 }
 
 app.UseHttpsRedirection();

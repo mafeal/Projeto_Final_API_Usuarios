@@ -6,12 +6,12 @@
 #### INFORMAÇÕES IMPORTANTES:
 
 - Os horários retornados nas chamadas estão em UTC.
-- Os dados são salvos em memória, então sarão perdidos a cada reinicialização.
 - A política de Cors está configurada para aceitar os seguinte origem externa:
 -- ```"https://brunotrbr.github.io"```
 -- Para incluir outras origens, basta adicionar a URL no array ```AllowedOrigins``` no ```appsettings.json```.
 
 - A Collection do Postman com os endoints para teste está salva na pasta docs, assim como o Swagger Json.
+- **Extra -** Banco de dados em SQLight implementado localmente, bastando rodar o projeto uma primeira vez para ele criar o banco, já com dados de exemplo.
 
 #### QUESTÕES DO PROJETO:
 
@@ -48,10 +48,7 @@ cd Projeto_Final_API_Usuarios
 ```
 
 ### 2. Aplicar Migrations (Banco de Dados)
-*Nota: Se o projeto já aplica migrations automaticamente na inicialização, você pode pular esta etapa.*
-```bash
-dotnet ef database update
-```
+**Nota:** *As migrations rodam automaticamente na primeira vez que der ```dotnet run```.*
 
 ### 3. Executar a aplicação
 ```bash
@@ -95,10 +92,11 @@ X-Api-Key: "api_test_9f8e7d6c5b4a39281706f5e4d3c2b1a0"
 ├── Projeto_Final_API_Usuarios/
 │   ├── Constants/       # Constantes do projeto
 │   ├── Dtos/            # Data Transfers Objects de entrada e saída da API
-│   ├── Data/            # DbContext e Migrations (EF Core)
+│   ├── Data/            # DbContext (EF Core)
 │   ├── Endpoints/       # Definição das rotas agrupadas (MapGroup)
 │   ├── Filters/         # Filtro que verifica a API Key nas requisições
 │   ├── Middlewares/     # Middleware que insere o Request_ID no header da requisição para rastreamento das chamadas
+│   ├── Migrations/      # Migrations de criação do banco (EF Core)
 │   ├── Models/          # Entidades de persistência no banco
 │   ├── Repositories/    # Métodos de consulta e persistência no banco de dados
 │   ├── Services/        # Métodos que gerenciam as regras de negócio
